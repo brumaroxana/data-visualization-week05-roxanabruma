@@ -1,3 +1,4 @@
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 from models.birds import Bird, BirdCreate
 from models.species import Species
@@ -19,6 +20,10 @@ class BirdRepository:
 
         item = Bird.model_validate(payload)
         self.session.add(item)
-        self.session.commit()
+        try:
+            self.session.commit()
+        except IntegrityError as exc:
+            self.session.rollback()
+            raise ValueError("Bird ring_code already exists") from exc
         self.session.refresh(item)
         return item
