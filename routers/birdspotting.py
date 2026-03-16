@@ -11,6 +11,7 @@ router = APIRouter(prefix="/birdspotting", tags=["Birdspotting"])
 def get_birdspotting_repository(
 	session: Annotated[Session, Depends(get_session)],
 ) -> BirdspottingRepository:
+	"""Provide a birdspotting repository bound to the current database session."""
 	return BirdspottingRepository(session)
 
 
@@ -18,6 +19,7 @@ def get_birdspotting_repository(
 async def get_birdspottings(
 	repo: Annotated[BirdspottingRepository, Depends(get_birdspotting_repository)],
 ):
+	"""Return all birdspotting observations."""
 	return repo.get_all()
 
 
@@ -26,17 +28,19 @@ async def get_birdspotting(
 	item_id: int,
 	repo: Annotated[BirdspottingRepository, Depends(get_birdspotting_repository)],
 ):
+	"""Return one birdspotting observation by id."""
 	item = repo.get_one(item_id)
 	if item is None:
 		raise HTTPException(status_code=404, detail="Birdspotting not found")
 	return item
 
 
-@router.post("/", response_model=BirdspottingRead)
+@router.post("/", response_model=BirdspottingRead, status_code=201)
 async def add_birdspotting(
 	payload: BirdspottingCreate,
 	repo: Annotated[BirdspottingRepository, Depends(get_birdspotting_repository)],
 ):
+	"""Create a birdspotting observation linked to an existing bird."""
 	try:
 		return repo.insert(payload)
 	except ValueError as exc:
